@@ -1,50 +1,10 @@
-"""LuxeStay & Dine - Core Booking Engine & Verification Service.
+"""Booking Service — Core domain logic for rooms, dining tables, and collision prevention."""
 
-Follows backend-patterns: strict validation, repository models, reservation collision prevention,
-and audit trail generation.
-"""
-
-from dataclasses import dataclass, field
-from datetime import date, datetime
-from typing import List, Dict, Optional
+from datetime import date
+from typing import Dict
 import uuid
 
-
-@dataclass
-class Room:
-    id: str
-    name: str
-    rate_per_night: float
-    max_guests: int
-    is_available: bool = True
-
-
-@dataclass
-class Hotel:
-    id: str
-    name: str
-    location: str
-    rooms: List[Room] = field(default_factory=list)
-
-
-@dataclass
-class RestaurantTable:
-    table_number: int
-    capacity: int
-    is_reserved: bool = False
-
-
-@dataclass
-class Reservation:
-    reference_id: str
-    service_type: str  # 'hotel' or 'restaurant'
-    property_name: str
-    guest_name: str
-    guest_email: str
-    booking_date: date
-    details: Dict
-    total_amount: float
-    status: str = "CONFIRMED"
+from models.booking import Hotel, Reservation, Room
 
 
 class BookingEngine:
@@ -56,7 +16,6 @@ class BookingEngine:
         self._seed_sample_inventory()
 
     def _seed_sample_inventory(self):
-        # Sample Hotel
         hotel = Hotel(id="HTL-001", name="Grand Palace & Spa Resort", location="Paris, France")
         hotel.rooms.append(Room(id="RM-101", name="Deluxe King", rate_per_night=350.0, max_guests=2))
         hotel.rooms.append(Room(id="RM-102", name="Executive Ocean Suite", rate_per_night=550.0, max_guests=4))
@@ -85,7 +44,6 @@ class BookingEngine:
         if not room:
             raise KeyError(f"Room with ID '{room_id}' not found in hotel '{hotel.name}'.")
 
-        # Check for overlapping reservation
         for res in self.reservations.values():
             if res.service_type == "hotel" and res.details.get("room_id") == room_id:
                 res_in = res.details["checkin_date"]

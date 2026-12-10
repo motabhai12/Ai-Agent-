@@ -1,58 +1,9 @@
-"""Apna Kirana Store - Inventory, Cart Calculation, and Order Engine.
+"""Kirana Service — Cart billing, coupon rules, delivery threshold, and order placement."""
 
-Implements backend-patterns: coupon code validation, delivery charge waiver calculation,
-and Indian phone number/address verification.
-"""
-
-from dataclasses import dataclass, field
-from datetime import datetime
-from typing import List, Dict, Optional
+from typing import Dict, List, Optional
 import uuid
 
-
-@dataclass
-class KiranaPack:
-    unit: str
-    price: float
-    mrp: float
-
-
-@dataclass
-class KiranaProduct:
-    id: str
-    name: str
-    category: str
-    packs: List[KiranaPack] = field(default_factory=list)
-
-
-@dataclass
-class CartItem:
-    product_id: str
-    name: str
-    unit: str
-    price_per_unit: float
-    quantity: int
-
-    @property
-    def total_price(self) -> float:
-        return self.price_per_unit * self.quantity
-
-
-@dataclass
-class KiranaOrder:
-    order_id: str
-    customer_name: str
-    customer_phone: str
-    address: str
-    delivery_slot: str
-    payment_method: str
-    items: List[CartItem]
-    subtotal: float
-    discount: float
-    delivery_fee: float
-    total_amount: float
-    status: str = "CONFIRMED"
-    created_at: datetime = field(default_factory=datetime.now)
+from models.order import CartItem, KiranaOrder
 
 
 class KiranaEngine:
@@ -70,23 +21,17 @@ class KiranaEngine:
         self.orders: Dict[str, KiranaOrder] = {}
 
     def calculate_cart_bill(self, items: List[CartItem], coupon_code: Optional[str] = None) -> Dict[str, float]:
-        """Calculates subtotal, discount, delivery fee, and net payable amount."""
         subtotal = sum(item.total_price for item in items)
 
         discount = 0.0
         if coupon_code:
-            code = coupon_code.strip().toUpperCase() if hasattr(coupon_code.strip(), "toUpperCase") else coupon_code.strip().upper()
+            code = coupon_code.strip().upper()
             if code in self.VALID_COUPONS:
                 rule = self.VALID_COUPONS[code]
                 if subtotal >= rule["min_order"]:
                     discount = rule["discount"]
 
-        # Delivery fee waiver calculation
-        if subtotal == 0.0 or subtotal >= self.FREE_DELIVERY_THRESHOLD:
-            delivery_fee = 0.0
-        else:
-            delivery_fee = self.STANDARD_DELIVERY_FEE
-
+        delivery_fee = 0.0 if (subtotal == 0.0 or subtotal >= self.FREE_DELIVERY_THRESHOLD) else self.STANDARD_DELIVERY_FEE
         total = max(0.0, subtotal - discount + delivery_fee)
 
         return {
@@ -106,7 +51,6 @@ class KiranaEngine:
         items: List[CartItem],
         coupon_code: Optional[str] = None,
     ) -> KiranaOrder:
-        """Validates customer credentials and creates a confirmed Kirana order."""
         if not customer_name or not customer_name.strip():
             raise ValueError("Customer name is required.")
 

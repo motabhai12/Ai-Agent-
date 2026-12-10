@@ -1,28 +1,32 @@
-# LuxeStay & Dine — Luxury Hotel & Restaurant Booking Platform
+# Anti-Gravity Workspace Projects
 
-Autonomous multi-agent development project for ticket **[KAN-6]**.
+All projects in this repository follow a strict **Project ➔ Frontend / Backend** layered architecture:
 
-## Features
-
-- **Hotel & Suite Reservations**: Handpicked 5-star properties with dynamic room tier selection (Deluxe, Executive, Presidential).
-- **Fine Dining Reservations**: Table reservation engine with time-slot selection, seating preference (Terrace, Window, Dining Room), and dietary notes.
-- **Dynamic Pricing Engine**: Automated night calculation, tax & fee breakdowns, and real-time total updates.
-- **Liquid Glass UI**: Ultra-modern responsive interface with glassmorphism navigation, blur overlays, and responsive mobile/tablet layout.
-- **My Reservations Manager**: Integrated reservation history with cancellation support and localStorage persistence.
-- **Backend Booking Core**: Python service layer preventing room collisions and validating reservation rules.
-
-## Quick Start
-
-Open `index.html` directly in any web browser to test the interactive client UI:
-```bash
-# Or serve with Python
-python -m http.server 8000
+```text
+anti-gravity/
+├── hotel-restaurant-booking/
+│   ├── frontend/ (index.html, css/styles.css, js/app.js)
+│   └── backend/  (app.py, models/, services/, tests/)
+├── kirana-store/
+│   ├── frontend/ (index.html, css/styles.css, js/app.js)
+│   └── backend/  (app.py, models/, services/, tests/)
+└── library-management/
+    ├── frontend/ (index.html, css/styles.css, js/app.js)
+    └── backend/  (app.py, models/, repositories/, services/, controllers/, tests/)
 ```
-Visit: `http://localhost:8000`
 
-## Automated Testing
-
-Run the test suite with pytest:
+## Running Tests
+From the repository root:
 ```bash
 pytest -v
+```
+
+Or per project:
+```bash
+pytest kirana-store/backend/tests -v
+```
+
+## Running Library Management REST Server
+```bash
+python library-management/backend/app.py --serve --port 8080
 ```

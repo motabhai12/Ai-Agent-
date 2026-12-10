@@ -1,11 +1,9 @@
-"""Automated QA Test Suite for LuxeStay & Dine Booking Platform.
+"""Automated QA Test Suite for Hotel & Restaurant Booking Service."""
 
-Adheres to auto-qa standards: strict assertion coverage, edge cases, and boundary invariant validation.
-"""
-
-import pytest
 from datetime import date, timedelta
-from booking_engine import BookingEngine
+import pytest
+
+from services.booking_service import BookingEngine
 
 
 @pytest.fixture
@@ -14,7 +12,6 @@ def engine():
 
 
 def test_seed_inventory_available(engine):
-    """Verify default hotel and room inventories are properly initialized."""
     assert len(engine.hotels) > 0
     hotel = engine.hotels.get("HTL-001")
     assert hotel is not None
@@ -23,9 +20,8 @@ def test_seed_inventory_available(engine):
 
 
 def test_hotel_booking_success(engine):
-    """Verify standard room booking calculates correct nights, tax, and total."""
     checkin = date.today() + timedelta(days=1)
-    checkout = checkin + timedelta(days=3)  # 3 nights
+    checkout = checkin + timedelta(days=3)
 
     res = engine.book_hotel_room(
         hotel_id="HTL-001",
@@ -39,12 +35,10 @@ def test_hotel_booking_success(engine):
     assert res.reference_id.startswith("HTL-")
     assert res.status == "CONFIRMED"
     assert res.details["nights"] == 3
-    # 3 nights * 350 = 1050 + 12% tax (126) = 1176.0
     assert res.total_amount == 1176.0
 
 
 def test_hotel_booking_invalid_dates(engine):
-    """Verify booking fails if checkout is before or equal to checkin."""
     today = date.today()
     with pytest.raises(ValueError, match="Checkout date must be strictly after checkin date"):
         engine.book_hotel_room(
@@ -58,11 +52,9 @@ def test_hotel_booking_invalid_dates(engine):
 
 
 def test_hotel_booking_overlap_prevention(engine):
-    """Verify engine prevents double-booking the same room during overlapping dates."""
     checkin = date.today() + timedelta(days=10)
     checkout = checkin + timedelta(days=5)
 
-    # First booking succeeds
     engine.book_hotel_room(
         hotel_id="HTL-001",
         room_id="RM-101",
@@ -72,7 +64,6 @@ def test_hotel_booking_overlap_prevention(engine):
         checkout_date=checkout,
     )
 
-    # Overlapping booking fails
     with pytest.raises(RuntimeError, match="already reserved for the selected date window"):
         engine.book_hotel_room(
             hotel_id="HTL-001",
@@ -85,7 +76,6 @@ def test_hotel_booking_overlap_prevention(engine):
 
 
 def test_restaurant_table_booking_success(engine):
-    """Verify table reservation succeeds with party size and time slot."""
     res = engine.book_restaurant_table(
         restaurant_name="L'Étoile Gastronomie",
         guest_name="Marcus Vance",
@@ -102,7 +92,6 @@ def test_restaurant_table_booking_success(engine):
 
 
 def test_restaurant_invalid_party_size(engine):
-    """Verify invalid party sizes (<1 or >12) are rejected."""
     with pytest.raises(ValueError, match="Party size must be between 1 and 12"):
         engine.book_restaurant_table(
             restaurant_name="Kuroshio Omakase",
@@ -114,7 +103,6 @@ def test_restaurant_invalid_party_size(engine):
 
 
 def test_reservation_cancellation(engine):
-    """Verify reservations can be cancelled and change status."""
     res = engine.book_restaurant_table(
         restaurant_name="Aegina Olive Grove",
         guest_name="Claire Sterling",
