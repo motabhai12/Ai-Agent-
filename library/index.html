@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Athenaeum | Liquid Glass Library Management System</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Ambient Refractive Background Orbs for Liquid Glass -->
+  <div class="ambient-canvas" aria-hidden="true">
+    <div class="orb orb-cyan"></div>
+    <div class="orb orb-indigo"></div>
+    <div class="orb orb-amber"></div>
+  </div>
+
+  <!-- Top Liquid Glass Navigation Bar -->
+  <header class="glass-nav">
+    <div class="nav-container">
+      <div class="brand-lockup">
+        <span class="glass-emblem" aria-hidden="true">◈</span>
+        <div>
+          <span class="brand-kicker">Autonomous Library OS</span>
+          <h1 class="brand-title">Athenaeum <em>LMS</em></h1>
+        </div>
+      </div>
+
+      <!-- Compound Tabs Mount -->
+      <div id="primary-tabs-mount"></div>
+
+      <div class="nav-actions">
+        <button type="button" class="glass-btn glass-btn-prominent" id="open-add-book-btn">+ Add Book</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- Hero & Live KPI Glass Container -->
+    <section class="glass-hero glass-container">
+      <div class="hero-copy">
+        <span class="glass-capsule-tag">Liquid Glass • Circulation & Catalog</span>
+        <h2>Intelligent Library Circulation & Inventory Control</h2>
+        <p>Search holdings, issue and return physical copies, manage patron waitlists, and compute overdue fines with zero-PII privacy protection.</p>
+      </div>
+      <div class="kpi-grid" id="kpi-cards-mount"></div>
+    </section>
+
+    <!-- Tab Panels -->
+    <section id="tab-panel-catalog" class="tab-panel active">
+      <div class="toolbar-glass glass-panel">
+        <div class="search-wrap">
+          <label for="catalog-search" class="sr-only">Search books by title, author, or ISBN</label>
+          <input type="search" id="catalog-search" class="glass-input" placeholder="Search by Title, Author, or ISBN (e.g. 978-0132350884)...">
+        </div>
+        <div class="filter-group" id="genre-pills-mount"></div>
+      </div>
+      <div class="cards-grid" id="catalog-grid-mount"></div>
+    </section>
+
+    <section id="tab-panel-circulation" class="tab-panel" hidden>
+      <div class="section-header-row">
+        <div>
+          <h2>Active Circulation & Return Ledger</h2>
+          <p class="muted-text">Track issued copies, due dates, overdue fines ($1.00/day), and waitlists.</p>
+        </div>
+        <button type="button" class="glass-btn glass-btn-prominent" id="open-issue-modal-btn">Issue Book</button>
+      </div>
+      <div class="cards-grid" id="loans-grid-mount"></div>
+    </section>
+
+    <section id="tab-panel-members" class="tab-panel" hidden>
+      <div class="section-header-row">
+        <div>
+          <h2>Registered Library Members</h2>
+          <p class="muted-text">Synthetic Member IDs only (zero emails, phone numbers, or sensitive PII stored).</p>
+        </div>
+      </div>
+      <div class="cards-grid" id="members-grid-mount"></div>
+    </section>
+  </main>
+
+  <!-- Glass Modal: Issue Book -->
+  <div class="glass-modal-backdrop" id="issue-modal" hidden>
+    <div class="glass-modal" role="dialog" aria-modal="true" aria-labelledby="issue-modal-title">
+      <button type="button" class="modal-close" data-close-modal="issue-modal" aria-label="Close modal">&times;</button>
+      <span class="glass-capsule-tag">Circulation Desk</span>
+      <h3 id="issue-modal-title">Issue Book to Member</h3>
+      <form id="issue-book-form" class="glass-form">
+        <div class="form-field">
+          <label for="issue-book-select">Select Book</label>
+          <select id="issue-book-select" class="glass-input" required></select>
+        </div>
+        <div class="form-field">
+          <label for="issue-member-select">Select Member ID</label>
+          <select id="issue-member-select" class="glass-input" required></select>
+        </div>
+        <div class="form-field">
+          <label for="issue-days-input">Loan Duration (Days)</label>
+          <input type="number" id="issue-days-input" class="glass-input" value="14" min="1" max="30" required>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="glass-btn" data-close-modal="issue-modal">Cancel</button>
+          <button type="submit" class="glass-btn glass-btn-prominent">Confirm Checkout</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Glass Modal: Return Book & Late Fee Check -->
+  <div class="glass-modal-backdrop" id="return-modal" hidden>
+    <div class="glass-modal" role="dialog" aria-modal="true" aria-labelledby="return-modal-title">
+      <button type="button" class="modal-close" data-close-modal="return-modal" aria-label="Close modal">&times;</button>
+      <span class="glass-capsule-tag">Check-In</span>
+      <h3 id="return-modal-title">Return Book Copy</h3>
+      <p id="return-loan-summary" class="muted-text"></p>
+      <form id="return-book-form" class="glass-form">
+        <input type="hidden" id="return-loan-id">
+        <div class="form-field">
+          <label for="return-late-days">Days Overdue (0 if returned on time; $1.00/day fine)</label>
+          <input type="number" id="return-late-days" class="glass-input" value="0" min="0" max="365" required>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="glass-btn" data-close-modal="return-modal">Cancel</button>
+          <button type="submit" class="glass-btn glass-btn-prominent">Complete Return</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Glass Modal: Add Book -->
+  <div class="glass-modal-backdrop" id="add-book-modal" hidden>
+    <div class="glass-modal" role="dialog" aria-modal="true" aria-labelledby="add-book-title">
+      <button type="button" class="modal-close" data-close-modal="add-book-modal" aria-label="Close modal">&times;</button>
+      <span class="glass-capsule-tag">Catalog Expansion</span>
+      <h3 id="add-book-title">Register New Book Holding</h3>
+      <form id="add-book-form" class="glass-form">
+        <div class="form-field">
+          <label for="new-book-isbn">ISBN-13</label>
+          <input type="text" id="new-book-isbn" class="glass-input" placeholder="978-0134685991" required>
+        </div>
+        <div class="form-field">
+          <label for="new-book-title">Title</label>
+          <input type="text" id="new-book-title" class="glass-input" placeholder="Effective Java" required>
+        </div>
+        <div class="form-field">
+          <label for="new-book-author">Author</label>
+          <input type="text" id="new-book-author" class="glass-input" placeholder="Joshua Bloch" required>
+        </div>
+        <div class="form-row-2">
+          <div class="form-field">
+            <label for="new-book-genre">Genre</label>
+            <select id="new-book-genre" class="glass-input">
+              <option value="Software Engineering">Software Engineering</option>
+              <option value="Architecture">Architecture</option>
+              <option value="Data & AI">Data & AI</option>
+              <option value="Classic Literature">Classic Literature</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="new-book-copies">Total Copies</label>
+            <input type="number" id="new-book-copies" class="glass-input" value="3" min="1" max="50" required>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="glass-btn" data-close-modal="add-book-modal">Cancel</button>
+          <button type="submit" class="glass-btn glass-btn-prominent">Add to Catalog</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Mount -->
+  <div id="toast-mount" class="toast-stack" aria-live="polite"></div>
+
+  <footer class="glass-footer">
+    <div class="footer-container">
+      <span>◈ Athenaeum Library Management System • Built with Liquid Glass UI & Repository/Service Architecture</span>
+      <span id="backend-mode-indicator" class="glass-capsule-tag">Local Sandbox Mode</span>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
