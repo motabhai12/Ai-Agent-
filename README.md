@@ -1,16 +1,19 @@
 # Anti-Gravity Workspace Projects
 
-All projects in this repository follow a strict **Project ➔ Frontend / Backend** layered architecture:
+Every project in this repository has its own isolated **`COMMUNICATION_BOARD.md`**, **`frontend/`**, and **`backend/`** layers:
 
 ```text
 anti-gravity/
 ├── hotel-restaurant-booking/
+│   ├── COMMUNICATION_BOARD.md
 │   ├── frontend/ (index.html, css/styles.css, js/app.js)
 │   └── backend/  (app.py, models/, services/, tests/)
 ├── kirana-store/
+│   ├── COMMUNICATION_BOARD.md
 │   ├── frontend/ (index.html, css/styles.css, js/app.js)
 │   └── backend/  (app.py, models/, services/, tests/)
 └── library-management/
+    ├── COMMUNICATION_BOARD.md
     ├── frontend/ (index.html, css/styles.css, js/app.js)
     └── backend/  (app.py, models/, repositories/, services/, controllers/, tests/)
 ```
@@ -19,11 +22,6 @@ anti-gravity/
 From the repository root:
 ```bash
 pytest -v
-```
-
-Or per project:
-```bash
-pytest kirana-store/backend/tests -v
 ```
 
 ## Running Library Management REST Server
